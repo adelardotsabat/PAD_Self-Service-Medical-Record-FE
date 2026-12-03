@@ -15,7 +15,6 @@ import com.example.selfmedicalrecord.utils.applySystemBarInsetsAsPadding
 import com.example.selfmedicalrecord.utils.hideKeyboard
 import com.example.selfmedicalrecord.utils.showMessage
 import androidx.core.widget.doAfterTextChanged
-import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
 class LoginActivity : AppCompatActivity() {
@@ -64,8 +63,18 @@ class LoginActivity : AppCompatActivity() {
                 .putExtra(ForgotPasswordActivity.EXTRA_EMAIL, binding.etEmail.text?.toString().orEmpty())
             startActivity(intent)
         }
-        // Belum ada layarnya; lihat daftar pertanyaan terbuka di PR.
-        binding.btnGoogle.setOnClickListener { showComingSoon() }
+        binding.btnGoogle.setOnClickListener { startGoogleLogin() }
+    }
+
+    private fun startGoogleLogin() {
+        hideKeyboard()
+        lifecycleScope.launch {
+            GoogleSignInHelper.getIdToken(this@LoginActivity)
+                .onSuccess { viewModel.loginWithGoogle(it) }
+                .onFailure { error ->
+                    GoogleSignInHelper.messageFor(error)?.let { viewModel.onGoogleFailed(it) }
+                }
+        }
     }
 
     private fun submit() {
@@ -82,15 +91,12 @@ class LoginActivity : AppCompatActivity() {
         binding.tvFormError.showMessage(state.formError)
 
         binding.btnLogin.isEnabled = !state.isLoading
+        binding.btnGoogle.isEnabled = !state.isLoading
         binding.btnLogin.setText(if (state.isLoading) R.string.action_loading else R.string.action_login)
 
         if (state.isSuccess) {
             startActivity(SessionRouter.homeIntent(this))
             finish()
         }
-    }
-
-    private fun showComingSoon() {
-        Snackbar.make(binding.root, R.string.feature_coming_soon, Snackbar.LENGTH_SHORT).show()
     }
 }

@@ -139,4 +139,11 @@
     <string name="result_note_overweight">Berat badan kamu di atas rentang ideal. Perhatikan asupan kalori dan tingkatkan aktivitas fisik.</string>
     <string name="result_note_obese">BMI kamu berada pada kategori obesitas. Disarankan berkonsultasi dengan tenaga kesehatan.</string>
     <string name="action_recalculate">Hitung Ulang</string>
+
+    <!-- Login Google -->
+    <string name="error_google_failed">Masuk dengan Google gagal. Coba lagi</string>
+    <string name="error_google_no_account">Tidak ada akun Google di perangkat. Tambahkan akun Google di pengaturan perangkat lalu coba lagi</string>
+    <string name="error_google_inactive">Akunmu dinonaktifkan. Hubungi administrator</string>
+    <string name="error_google_conflict">Email ini sudah terdaftar tetapi belum diverifikasi. Masuk dengan email dan kata sandi, lalu verifikasi dulu</string>
+    <string name="error_google_unavailable">Layanan masuk dengan Google belum tersedia di server. Coba lagi nanti</string>
 </resources>

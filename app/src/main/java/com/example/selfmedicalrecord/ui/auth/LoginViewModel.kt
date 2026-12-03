@@ -42,6 +42,33 @@ class LoginViewModel(
         }
     }
 
+    /** Pesan gagal dari langkah meminta token Google (dikerjakan Activity). */
+    fun onGoogleFailed(@StringRes message: Int) {
+        _uiState.update { it.copy(isLoading = false, formError = message) }
+    }
+
+    /** Menukar token ID Google dengan sesi dari backend. */
+    fun loginWithGoogle(idToken: String) {
+        if (_uiState.value.isLoading) return
+        _uiState.update { it.copy(isLoading = true, formError = null) }
+        viewModelScope.launch {
+            repository.loginWithGoogle(idToken)
+                .onSuccess {
+                    _uiState.update { state -> state.copy(isLoading = false, isSuccess = true) }
+                }
+                .onFailure { error ->
+                    val message = when {
+                        error is NetworkException -> R.string.error_network
+                        error is ApiException && error.httpCode == 403 -> R.string.error_google_inactive
+                        error is ApiException && error.httpCode == 409 -> R.string.error_google_conflict
+                        error is ApiException && error.httpCode == 503 -> R.string.error_google_unavailable
+                        else -> R.string.error_google_failed
+                    }
+                    _uiState.update { state -> state.copy(isLoading = false, formError = message) }
+                }
+        }
+    }
+
     fun login(email: String, password: String) {
         if (_uiState.value.isLoading) return
 

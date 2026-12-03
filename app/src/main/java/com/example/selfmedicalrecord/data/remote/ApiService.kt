@@ -19,6 +19,10 @@ interface ApiService {
     @POST("login")
     suspend fun login(@Body body: LoginRequest): Response<ApiEnvelope<AuthData>>
 
+    /** Masuk dengan Google. 401 = token ditolak, 403 = akun nonaktif, 409 = email ada tapi belum terverifikasi. */
+    @POST("auth/google")
+    suspend fun googleLogin(@Body body: GoogleLoginRequest): Response<ApiEnvelope<AuthData>>
+
     @POST("register")
     suspend fun register(@Body body: RegisterRequest): Response<ApiEnvelope<Any>>
 

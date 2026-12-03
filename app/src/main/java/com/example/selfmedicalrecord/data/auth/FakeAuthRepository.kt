@@ -19,6 +19,11 @@ class FakeAuthRepository : AuthRepository {
         }
     }
 
+    override suspend fun loginWithGoogle(idToken: String): Result<Unit> {
+        delay(FAKE_LATENCY_MS)
+        return Result.success(Unit)
+    }
+
     override suspend fun register(email: String, password: String): Result<Unit> {
         delay(FAKE_LATENCY_MS)
         return Result.success(Unit)

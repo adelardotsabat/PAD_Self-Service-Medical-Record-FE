@@ -1,8 +1,10 @@
 package com.example.selfmedicalrecord.data.auth
 
 import com.example.selfmedicalrecord.data.remote.ApiService
+import com.example.selfmedicalrecord.data.remote.AuthData
 import com.example.selfmedicalrecord.data.remote.ChangePasswordRequest
 import com.example.selfmedicalrecord.data.remote.ForgotPasswordRequest
+import com.example.selfmedicalrecord.data.remote.GoogleLoginRequest
 import com.example.selfmedicalrecord.data.remote.LoginRequest
 import com.example.selfmedicalrecord.data.remote.RegisterRequest
 import com.example.selfmedicalrecord.data.remote.ResendCodeRequest
@@ -33,12 +35,22 @@ class RemoteAuthRepository(
 
     override suspend fun login(email: String, password: String): Result<Unit> =
         safeApiCall { api.login(LoginRequest(email, password)) }.mapCatching { envelope ->
-            val token = envelope.data?.token
-            check(!token.isNullOrBlank()) { "Server tidak mengirim token" }
-            val user = envelope.data?.user
-            tokenStore.save(token, user?.role?.roleName, user?.name, user?.email)
-            onSessionChanged()
+            saveSession(envelope.data)
         }
+
+    /** POST auth/google; hasilnya sama dengan login biasa (token + data akun). */
+    override suspend fun loginWithGoogle(idToken: String): Result<Unit> =
+        safeApiCall { api.googleLogin(GoogleLoginRequest(idToken)) }.mapCatching { envelope ->
+            saveSession(envelope.data)
+        }
+
+    private fun saveSession(data: AuthData?) {
+        val token = data?.token
+        check(!token.isNullOrBlank()) { "Server tidak mengirim token" }
+        val user = data?.user
+        tokenStore.save(token, user?.role?.roleName, user?.name, user?.email)
+        onSessionChanged()
+    }
 
     override suspend fun logout(): Result<Unit> {
         // Beri tahu server (abaikan kegagalan), lalu selalu hapus token di perangkat.

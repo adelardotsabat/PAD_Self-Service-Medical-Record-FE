@@ -66,6 +66,11 @@ data class ChangePasswordRequest(
     @SerializedName("password_confirmation") val passwordConfirmation: String
 )
 
+/** Isi POST auth/google: token ID dari Google (audience = Web client ID yang dikenal backend). */
+data class GoogleLoginRequest(
+    @SerializedName("id_token") val idToken: String
+)
+
 data class ResetPasswordRequest(
     val email: String,
     @SerializedName("reset_token") val resetToken: String,

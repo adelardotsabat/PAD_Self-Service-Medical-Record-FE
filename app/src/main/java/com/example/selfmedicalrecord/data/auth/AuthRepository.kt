@@ -9,6 +9,9 @@ package com.example.selfmedicalrecord.data.auth
 interface AuthRepository {
     suspend fun login(email: String, password: String): Result<Unit>
 
+    /** Masuk dengan token ID Google; akun dibuat otomatis bila email belum terdaftar. */
+    suspend fun loginWithGoogle(idToken: String): Result<Unit>
+
     /** Langkah 1 register: membuat akun dengan email dan kata sandi. */
     suspend fun register(email: String, password: String): Result<Unit>
 
