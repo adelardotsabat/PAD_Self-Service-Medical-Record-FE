@@ -15,7 +15,7 @@ import com.example.selfmedicalrecord.utils.hideKeyboard
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 
-/** Atur Endpoint: URL server, port, API key, dan saklar koneksi integrasi. */
+/** Atur Endpoint: URL server OpenMRS, username, password, dan saklar koneksi integrasi. */
 class EndpointActivity : AdminActivity() {
 
     private lateinit var binding: ActivityEndpointBinding
@@ -33,15 +33,16 @@ class EndpointActivity : AdminActivity() {
 
         binding.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
         binding.etUrl.doAfterTextChanged { viewModel.onInputChanged() }
-        binding.etPort.doAfterTextChanged { viewModel.onInputChanged() }
-        binding.etApiKey.doAfterTextChanged { viewModel.onInputChanged() }
+        binding.etUsername.doAfterTextChanged { viewModel.onInputChanged() }
+        binding.etPassword.doAfterTextChanged { viewModel.onInputChanged() }
+        binding.switchEnabled.setOnCheckedChangeListener { _, _ -> viewModel.onInputChanged() }
         binding.btnSave.setOnClickListener {
             hideKeyboard()
-            viewModel.save(url(), port(), apiKey(), binding.switchEnabled.isChecked)
+            viewModel.save(url(), username(), password(), binding.switchEnabled.isChecked)
         }
         binding.btnPing.setOnClickListener {
             hideKeyboard()
-            viewModel.ping(url(), port(), apiKey(), binding.switchEnabled.isChecked)
+            viewModel.ping()
         }
 
         lifecycleScope.launch {
@@ -79,7 +80,7 @@ class EndpointActivity : AdminActivity() {
                 title = R.string.admin_popup_ping_failed_title,
                 message = R.string.admin_popup_ping_failed_message,
                 primaryText = R.string.admin_popup_retry,
-                onPrimary = { viewModel.ping(url(), port(), apiKey(), binding.switchEnabled.isChecked) },
+                onPrimary = { viewModel.ping() },
                 secondaryText = R.string.admin_popup_back_to_settings
             )
         }
@@ -92,21 +93,21 @@ class EndpointActivity : AdminActivity() {
     }
 
     private fun url() = binding.etUrl.text?.toString().orEmpty()
-    private fun port() = binding.etPort.text?.toString().orEmpty()
-    private fun apiKey() = binding.etApiKey.text?.toString().orEmpty()
+    private fun username() = binding.etUsername.text?.toString().orEmpty()
+    private fun password() = binding.etPassword.text?.toString().orEmpty()
 
     private fun render(state: EndpointUiState) {
         state.config?.let { config ->
             binding.etUrl.setText(config.serverUrl)
-            binding.etPort.setText(config.port)
-            binding.etApiKey.setText(config.apiKey)
+            binding.etUsername.setText(config.username)
+            binding.etPassword.setText(config.password)
             binding.switchEnabled.isChecked = config.enabled
             viewModel.onConfigShown()
         }
 
         binding.tilUrl.error = state.urlError?.let { getString(it) }
-        binding.tilPort.error = state.portError?.let { getString(it) }
-        binding.tilApiKey.error = state.apiKeyError?.let { getString(it) }
+        binding.tilUsername.error = state.usernameError?.let { getString(it) }
+        binding.tilPassword.error = state.passwordError?.let { getString(it) }
 
         binding.btnSave.isEnabled = !state.isBusy
         binding.btnPing.isEnabled = !state.isBusy

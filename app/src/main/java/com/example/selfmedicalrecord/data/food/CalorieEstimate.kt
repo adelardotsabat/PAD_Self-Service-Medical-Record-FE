@@ -15,6 +15,11 @@ data class FoodItemEstimate(
 data class CalorieEstimate(
     val totalMinKcal: Int,
     val totalMaxKcal: Int,
-    val accuracyPercent: Int,
-    val items: List<FoodItemEstimate>
+    /** Null bila sumbernya tidak memberi angka akurasi (backend saat ini tidak). */
+    val accuracyPercent: Int? = null,
+    val items: List<FoodItemEstimate>,
+    /** True bila hasil hanya simulasi (backend belum memakai model AI sungguhan). */
+    val isSimulation: Boolean = false,
+    /** Catatan dari server untuk ditampilkan di bawah hasil, mis. penjelasan data simulasi. */
+    val disclaimer: String? = null
 )

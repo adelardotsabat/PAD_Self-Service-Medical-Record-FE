@@ -79,6 +79,11 @@ class BerandaViewModel(
         .map { it.fullName }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), profileRepository.profile.value.fullName)
 
+    /** URL foto profil pengguna untuk header; null bila belum ada. */
+    val avatarUrl: StateFlow<String?> = profileRepository.profile
+        .map { it.avatarUrl }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), profileRepository.profile.value.avatarUrl)
+
     init {
         viewModelScope.launch { profileRepository.refresh() }
         viewModelScope.launch { repository.refresh() }

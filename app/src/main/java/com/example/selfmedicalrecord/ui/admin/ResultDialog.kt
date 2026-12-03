@@ -2,6 +2,7 @@ package com.example.selfmedicalrecord.ui.admin
 
 import android.app.Dialog
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.InsetDrawable
@@ -30,7 +31,9 @@ object ResultDialog {
         @StringRes primaryText: Int,
         onPrimary: () -> Unit = {},
         @StringRes secondaryText: Int? = null,
-        onSecondary: () -> Unit = {}
+        onSecondary: () -> Unit = {},
+        /** Tindakan merusak (mis. hapus): tombol utama dan tombol kedua berwarna merah. */
+        destructive: Boolean = false
     ): Dialog {
         val binding = DialogAdminResultBinding.inflate(LayoutInflater.from(context))
         val dialog = Dialog(context)
@@ -61,6 +64,12 @@ object ResultDialog {
                 dialog.dismiss()
                 onSecondary()
             }
+        }
+        if (destructive) {
+            val red = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.bar_red))
+            binding.btnPrimary.backgroundTintList = red
+            binding.btnSecondary.setTextColor(red)
+            binding.btnSecondary.strokeColor = red
         }
         binding.btnClose.setOnClickListener { dialog.dismiss() }
 

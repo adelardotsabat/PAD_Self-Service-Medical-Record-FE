@@ -61,6 +61,12 @@ class FakeMedicalRecordRepository(seedDemoData: Boolean = true) : MedicalRecordR
         return Result.success(Unit)
     }
 
+    override suspend fun deleteRecord(personalId: Long): Result<Unit> {
+        delay(400)
+        records.removeAll { it.personalId == personalId }
+        return Result.success(Unit)
+    }
+
     override suspend fun updateRecord(personalId: Long, draft: MedicalRecordDraft): Result<Unit> {
         delay(500)
         val index = records.indexOfFirst { it.personalId == personalId }

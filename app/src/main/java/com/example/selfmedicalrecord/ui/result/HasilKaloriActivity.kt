@@ -81,7 +81,21 @@ class HasilKaloriActivity : AppCompatActivity() {
             estimate.totalMinKcal,
             estimate.totalMaxKcal
         )
-        binding.tvAccuracy.text = getString(R.string.kalori_result_accuracy, estimate.accuracyPercent)
+        // Lencana: angka akurasi bila ada; bila hasil simulasi, tandai terang-terangan; selain itu sembunyi.
+        val accuracy = estimate.accuracyPercent
+        when {
+            accuracy != null -> {
+                binding.tvAccuracy.text = getString(R.string.kalori_result_accuracy, accuracy)
+                binding.tvAccuracy.isVisible = true
+            }
+            estimate.isSimulation -> {
+                binding.tvAccuracy.setText(R.string.kalori_result_simulation)
+                binding.tvAccuracy.isVisible = true
+            }
+            else -> binding.tvAccuracy.isVisible = false
+        }
+        binding.tvDisclaimer.text = estimate.disclaimer.orEmpty()
+        binding.tvDisclaimer.isVisible = !estimate.disclaimer.isNullOrBlank()
 
         binding.layoutItems.removeAllViews()
         estimate.items.forEach { item ->

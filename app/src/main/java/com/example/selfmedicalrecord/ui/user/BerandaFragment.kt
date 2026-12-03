@@ -15,10 +15,12 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.example.selfmedicalrecord.R
 import com.example.selfmedicalrecord.databinding.FragmentBerandaBinding
 import com.example.selfmedicalrecord.ui.common.bindStatusBadge
+import com.example.selfmedicalrecord.utils.AvatarLoader
 import com.example.selfmedicalrecord.utils.DayUtils
 import com.example.selfmedicalrecord.utils.applyFigmaShadow
 import com.example.selfmedicalrecord.utils.formatCompact
 import com.example.selfmedicalrecord.utils.formatOneDecimal
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 class BerandaFragment : Fragment() {
@@ -64,6 +66,11 @@ class BerandaFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { viewModel.uiState.collect { state -> render(state) } }
+                launch {
+                    viewModel.avatarUrl.collectLatest { url ->
+                        AvatarLoader.show(binding.ivAvatar, url, R.drawable.ic_avatar_placeholder)
+                    }
+                }
                 launch {
                     viewModel.displayName.collect { name ->
                         binding.tvUserName.text = name.ifBlank { getString(R.string.profil_default_name) }

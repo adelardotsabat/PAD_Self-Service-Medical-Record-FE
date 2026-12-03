@@ -1,6 +1,7 @@
 package com.example.selfmedicalrecord.data.auth
 
 import com.example.selfmedicalrecord.data.remote.ApiService
+import com.example.selfmedicalrecord.data.remote.ChangePasswordRequest
 import com.example.selfmedicalrecord.data.remote.ForgotPasswordRequest
 import com.example.selfmedicalrecord.data.remote.LoginRequest
 import com.example.selfmedicalrecord.data.remote.RegisterRequest
@@ -17,8 +18,8 @@ import com.example.selfmedicalrecord.data.remote.safeApiCall
  * Implementasi yang memanggil backend Laravel.
  *
  * Tersambung: login, logout, register, verifikasi email, kirim ulang kode, simpan data diri.
- * Lupa sandi 3 langkah juga sudah tersambung. Masih diteruskan ke [fallback] (Fake): ubah sandi
- * saat sudah login (backend belum punya endpoint-nya).
+ * Lupa sandi 3 langkah dan ubah sandi saat sudah login (PUT /profile/password) juga tersambung.
+ * [fallback] (Fake) sudah tidak dipakai untuk fungsi apa pun.
  *
  * [onSessionChanged] dipanggil setelah login berhasil dan setelah keluar, supaya data profil
  * tersimpan milik akun sebelumnya dibersihkan.
@@ -85,6 +86,9 @@ class RemoteAuthRepository(
         api.resetPassword(ResetPasswordRequest(email, resetToken, newPassword, newPassword))
     }.map { }
 
-    override suspend fun changePassword(currentPassword: String, newPassword: String) =
-        fallback.changePassword(currentPassword, newPassword)
+    /** PUT /profile/password. Sesi di perangkat lain dicabut server; sesi ini tetap berjalan. */
+    override suspend fun changePassword(currentPassword: String, newPassword: String): Result<Unit> =
+        safeApiCall {
+            api.changePassword(ChangePasswordRequest(currentPassword, newPassword, newPassword))
+        }.map { }
 }

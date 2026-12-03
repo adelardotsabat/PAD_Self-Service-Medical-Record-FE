@@ -1,10 +1,14 @@
 package com.example.selfmedicalrecord.data.remote
 
+import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.PUT
 import retrofit2.http.Query
@@ -63,6 +67,10 @@ interface ApiService {
         @Body body: PersonalRecordRequest
     ): Response<ApiEnvelope<PersonalRecordDto>>
 
+    /** Hapus catatan mandiri milik pengguna. 404 = catatan sudah tidak ada. */
+    @DELETE("personal-medical-records/{id}")
+    suspend fun deletePersonalRecord(@Path("id") id: Long): Response<ApiEnvelope<Any>>
+
     /** Catatan klinik (OpenMRS). Bisa gagal 503 bila layanan klinik belum siap. */
     @GET("medical-records")
     suspend fun clinicRecords(
@@ -70,8 +78,22 @@ interface ApiService {
         @Query("per_page") perPage: Int
     ): Response<ApiEnvelope<ClinicRecordsData>>
 
+    /** Ganti kata sandi. 422: current_password salah / password sama dengan yang lama. 429: terlalu sering. */
+    @PUT("profile/password")
+    suspend fun changePassword(@Body body: ChangePasswordRequest): Response<ApiEnvelope<Any>>
+
     @PUT("profile")
     suspend fun updateProfile(@Body body: UpdateProfileRequest): Response<ApiEnvelope<Any>>
+
+    /** Unggah foto profil (field multipart "photo": jpeg/png/webp, maks 5 MB). */
+    @Multipart
+    @POST("profile/photo")
+    suspend fun uploadProfilePhoto(@Part photo: MultipartBody.Part): Response<ApiEnvelope<ProfilePhotoData>>
+
+    /** Estimasi kalori dari foto makanan (field multipart "image": jpeg/png/webp, maks 5 MB). */
+    @Multipart
+    @POST("calorie-estimation")
+    suspend fun estimateCalories(@Part image: MultipartBody.Part): Response<ApiEnvelope<CalorieEstimateData>>
 
     @POST("logout")
     suspend fun logout(): Response<ApiEnvelope<Any>>
@@ -99,6 +121,20 @@ interface ApiService {
         @Path("id") id: Long,
         @Body body: AdminUserStatusRequest
     ): Response<ApiEnvelope<AdminUserDto>>
+
+    /** Konfigurasi OpenMRS tersimpan. 404 = belum pernah diatur. */
+    @GET("admin/openmrs/config")
+    suspend fun adminOpenMrsConfig(): Response<ApiEnvelope<OpenMrsConfigDto>>
+
+    /** Simpan konfigurasi OpenMRS. 422 = URL ditolak atau isian tidak valid. */
+    @PUT("admin/openmrs/config")
+    suspend fun adminSaveOpenMrsConfig(
+        @Body body: OpenMrsConfigRequest
+    ): Response<ApiEnvelope<OpenMrsConfigDto>>
+
+    /** Menguji konfigurasi AKTIF yang sudah tersimpan (bukan isi form). */
+    @POST("admin/openmrs/test-connection")
+    suspend fun adminOpenMrsTest(): Response<ApiEnvelope<OpenMrsTestData>>
 
     /** Ringkasan admin; dipakai untuk jumlah akun total/aktif/nonaktif. */
     @GET("admin/dashboard")

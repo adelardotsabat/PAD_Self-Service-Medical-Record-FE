@@ -1,8 +1,12 @@
 package com.example.selfmedicalrecord.ui.profil
 
+import android.graphics.Bitmap
+import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.doAfterTextChanged
@@ -11,14 +15,20 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.selfmedicalrecord.R
 import com.example.selfmedicalrecord.databinding.ActivityKelolaProfilBinding
+import com.example.selfmedicalrecord.utils.AvatarLoader
 import com.example.selfmedicalrecord.utils.applySystemBarInsetsAsPadding
+import com.example.selfmedicalrecord.utils.decodeSampledBitmap
 import com.example.selfmedicalrecord.utils.hideKeyboard
 import com.example.selfmedicalrecord.utils.showMessage
 import com.google.android.material.datepicker.CalendarConstraints
 import com.google.android.material.datepicker.DateValidatorPointBackward
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -35,6 +45,12 @@ class KelolaProfilActivity : AppCompatActivity() {
         timeZone = TimeZone.getTimeZone("UTC")
     }
 
+    // Pemilih foto bawaan sistem (tanpa izin tambahan).
+    private val pickPhoto =
+        registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri != null) uploadPhoto(uri)
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -48,19 +64,29 @@ class KelolaProfilActivity : AppCompatActivity() {
 
         binding.btnBack.setOnClickListener { finish() }
         binding.tvChangePhoto.setOnClickListener {
-            Snackbar.make(binding.root, R.string.feature_coming_soon, Snackbar.LENGTH_SHORT).show()
+            pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
         binding.etBirthDate.setOnClickListener { showDatePicker() }
         binding.tilBirthDate.setEndIconOnClickListener { showDatePicker() }
         binding.btnSave.setOnClickListener { submit() }
 
-        listOf(binding.etName, binding.etNik, binding.etEmail).forEach {
+        listOf(binding.etName, binding.etEmail).forEach {
             it.doAfterTextChanged { viewModel.onInputChanged() }
         }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { viewModel.uiState.collect { render(it) } }
+                launch {
+                    viewModel.avatarUrl.collectLatest { url ->
+                        AvatarLoader.show(binding.ivAvatar, url, null)
+                    }
+                }
+                launch {
+                    viewModel.photoMessages.collect { messageRes ->
+                        Snackbar.make(binding.root, messageRes, Snackbar.LENGTH_SHORT).show()
+                    }
+                }
                 launch {
                     viewModel.saved.collect {
                         Toast.makeText(applicationContext, R.string.manage_saved, Toast.LENGTH_SHORT).show()
@@ -71,13 +97,29 @@ class KelolaProfilActivity : AppCompatActivity() {
         }
     }
 
+    /** Kecilkan foto (maks 1024 px, putar sesuai EXIF), jadikan JPEG, lalu unggah. */
+    private fun uploadPhoto(uri: Uri) {
+        lifecycleScope.launch {
+            val bytes = withContext(Dispatchers.IO) {
+                decodeSampledBitmap(applicationContext, uri, PHOTO_MAX_SIDE_PX)?.let { bitmap ->
+                    ByteArrayOutputStream().also {
+                        bitmap.compress(Bitmap.CompressFormat.JPEG, PHOTO_JPEG_QUALITY, it)
+                    }.toByteArray()
+                }
+            }
+            if (bytes == null) {
+                Snackbar.make(binding.root, R.string.manage_photo_unreadable, Snackbar.LENGTH_SHORT).show()
+            } else {
+                viewModel.uploadPhoto(bytes)
+            }
+        }
+    }
+
     private fun fillForm() {
         val profile = viewModel.initialProfile
         binding.etName.setText(profile.fullName)
         // false = jangan menyaring daftar pilihan dropdown dengan teks ini
         binding.actGender.setText(genderLabel(profile.gender), false)
-        binding.etNik.setText(profile.nik)
-        binding.etAddress.setText(profile.address)
         binding.etEmail.setText(profile.email)
         // Email adalah identitas akun; mengubahnya butuh verifikasi ulang yang belum didukung.
         binding.etEmail.isEnabled = false
@@ -117,8 +159,6 @@ class KelolaProfilActivity : AppCompatActivity() {
         viewModel.save(
             name = binding.etName.text?.toString().orEmpty(),
             gender = genderCode(binding.actGender.text?.toString()),
-            nik = binding.etNik.text?.toString().orEmpty(),
-            address = binding.etAddress.text?.toString().orEmpty(),
             email = binding.etEmail.text?.toString().orEmpty()
         )
     }
@@ -128,16 +168,21 @@ class KelolaProfilActivity : AppCompatActivity() {
             .ifBlank { getString(R.string.profil_default_name) }
         binding.tilName.error = state.nameError?.let { getString(it) }
         binding.tilBirthDate.error = state.birthDateError?.let { getString(it) }
-        binding.tilNik.error = state.nikError?.let { getString(it) }
         binding.tilEmail.error = state.emailError?.let { getString(it) }
         binding.tvFormError.showMessage(state.formError)
 
         binding.etBirthDate.setText(state.birthDateMillis?.let { dateFormat.format(Date(it)) }.orEmpty())
+        binding.tvChangePhoto.isEnabled = !state.isUploadingPhoto
+        binding.tvChangePhoto.setText(
+            if (state.isUploadingPhoto) R.string.manage_photo_uploading else R.string.manage_change_photo
+        )
         binding.btnSave.isEnabled = !state.isLoading
         binding.btnSave.setText(if (state.isLoading) R.string.action_loading else R.string.manage_save)
     }
 
     private companion object {
         const val DATE_PICKER_TAG = "birth_date_picker"
+        const val PHOTO_MAX_SIDE_PX = 1024
+        const val PHOTO_JPEG_QUALITY = 85
     }
 }

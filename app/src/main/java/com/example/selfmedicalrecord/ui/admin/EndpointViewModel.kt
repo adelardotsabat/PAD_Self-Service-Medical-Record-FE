@@ -7,6 +7,8 @@ import com.example.selfmedicalrecord.R
 import com.example.selfmedicalrecord.data.ServiceLocator
 import com.example.selfmedicalrecord.data.admin.AdminRepository
 import com.example.selfmedicalrecord.data.admin.EndpointConfig
+import com.example.selfmedicalrecord.data.remote.ApiException
+import com.example.selfmedicalrecord.data.remote.NetworkException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,8 +25,8 @@ data class EndpointUiState(
     /** Nilai awal untuk mengisi form; null setelah ditampilkan ([EndpointViewModel.onConfigShown]). */
     val config: EndpointConfig? = null,
     @StringRes val urlError: Int? = null,
-    @StringRes val portError: Int? = null,
-    @StringRes val apiKeyError: Int? = null
+    @StringRes val usernameError: Int? = null,
+    @StringRes val passwordError: Int? = null
 ) {
     val isBusy: Boolean get() = isLoading || isSaving || isPinging
 }
@@ -48,6 +50,9 @@ class EndpointViewModel(
     private val _events = Channel<EndpointEvent>(Channel.BUFFERED)
     val events: Flow<EndpointEvent> = _events.receiveAsFlow()
 
+    /** True bila isi form berbeda dari yang tersimpan di server. Uji koneksi menguji yang tersimpan. */
+    private var dirty = false
+
     init {
         viewModelScope.launch {
             repository.endpointConfig()
@@ -62,33 +67,44 @@ class EndpointViewModel(
     }
 
     fun onInputChanged() {
-        _uiState.update { it.copy(urlError = null, portError = null, apiKeyError = null) }
+        dirty = true
+        _uiState.update { it.copy(urlError = null, usernameError = null, passwordError = null) }
     }
 
+    /** Dipanggil setelah nilai awal ditampilkan; form kembali "bersih" (sama dengan server). */
     fun onConfigShown() {
+        dirty = false
         _uiState.update { it.copy(config = null) }
     }
 
-    fun save(url: String, port: String, apiKey: String, enabled: Boolean) {
+    fun save(url: String, username: String, password: String, enabled: Boolean) {
         if (_uiState.value.isBusy) return
-        val config = validated(url, port, apiKey, enabled) ?: return
+        val config = validated(url, username, password, enabled) ?: return
         _uiState.update { it.copy(isSaving = true) }
         viewModelScope.launch {
             val result = repository.saveEndpointConfig(config)
             _uiState.update { it.copy(isSaving = false) }
-            _events.send(
-                if (result.isSuccess) EndpointEvent.SaveSucceeded
-                else EndpointEvent.Message(R.string.admin_error_save_failed)
-            )
+            result
+                .onSuccess {
+                    dirty = false
+                    _events.send(EndpointEvent.SaveSucceeded)
+                }
+                .onFailure { error -> handleSaveFailure(error) }
         }
     }
 
-    fun ping(url: String, port: String, apiKey: String, enabled: Boolean) {
+    /** Backend menguji konfigurasi tersimpan, jadi perubahan yang belum disimpan harus disimpan dulu. */
+    fun ping() {
         if (_uiState.value.isBusy) return
-        val config = validated(url, port, apiKey, enabled) ?: return
+        if (dirty) {
+            _events.trySend(EndpointEvent.Message(R.string.admin_endpoint_save_first))
+            return
+        }
         _uiState.update { it.copy(isPinging = true) }
         viewModelScope.launch {
-            val result = repository.pingEndpoint(config)
+            val result = repository.pingEndpoint(
+                EndpointConfig(serverUrl = "", username = "", password = "", enabled = true)
+            )
             _uiState.update { it.copy(isPinging = false) }
             _events.send(
                 if (result.isSuccess) EndpointEvent.PingSucceeded else EndpointEvent.PingFailed
@@ -96,12 +112,28 @@ class EndpointViewModel(
         }
     }
 
-    private fun validated(url: String, port: String, apiKey: String, enabled: Boolean): EndpointConfig? {
+    private suspend fun handleSaveFailure(error: Throwable) {
+        val urlRejected = error is ApiException && error.fieldErrors.containsKey("endpoint_url")
+        if (urlRejected) {
+            _uiState.update { it.copy(urlError = R.string.admin_error_url_rejected) }
+            return
+        }
+        _events.send(
+            EndpointEvent.Message(
+                if (error is NetworkException) R.string.error_network
+                else R.string.admin_error_save_failed
+            )
+        )
+    }
+
+    private fun validated(url: String, username: String, password: String, enabled: Boolean): EndpointConfig? {
         val urlError = AdminValidators.serverUrl(url)
-        val portError = AdminValidators.port(port)
-        val keyError = AdminValidators.apiKey(apiKey)
-        _uiState.update { it.copy(urlError = urlError, portError = portError, apiKeyError = keyError) }
-        if (urlError != null || portError != null || keyError != null) return null
-        return EndpointConfig(url.trim(), port.trim(), apiKey.trim(), enabled)
+        val usernameError = AdminValidators.username(username)
+        val passwordError = AdminValidators.password(password)
+        _uiState.update {
+            it.copy(urlError = urlError, usernameError = usernameError, passwordError = passwordError)
+        }
+        if (urlError != null || usernameError != null || passwordError != null) return null
+        return EndpointConfig(url.trim(), username.trim(), password, enabled)
     }
 }

@@ -28,10 +28,14 @@ data class UserActivity(
     val isActive: Boolean
 )
 
+/**
+ * Konfigurasi OpenMRS. Backend tidak pernah mengirim balik [username] dan [password],
+ * jadi keduanya kosong saat form dimuat dan wajib diisi setiap kali menyimpan.
+ */
 data class EndpointConfig(
     val serverUrl: String,
-    val port: String,
-    val apiKey: String,
+    val username: String,
+    val password: String,
     val enabled: Boolean
 )
 

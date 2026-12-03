@@ -9,4 +9,7 @@ interface MedicalRecordRepository {
 
     /** Mengubah catatan mandiri dengan [personalId] tertentu. */
     suspend fun updateRecord(personalId: Long, draft: MedicalRecordDraft): Result<Unit>
+
+    /** Menghapus catatan mandiri dengan [personalId]. Catatan klinik tidak bisa dihapus. */
+    suspend fun deleteRecord(personalId: Long): Result<Unit>
 }

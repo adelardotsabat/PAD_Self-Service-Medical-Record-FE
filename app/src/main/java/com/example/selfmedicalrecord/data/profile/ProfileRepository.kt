@@ -9,6 +9,9 @@ interface ProfileRepository {
 
     suspend fun updateProfile(profile: UserProfile): Result<Unit>
 
+    /** Mengunggah foto profil (JPEG). Berhasil -> [profile] membawa URL foto yang baru. */
+    suspend fun uploadPhoto(jpegBytes: ByteArray): Result<Unit>
+
     /** Mengambil data terbaru dari server. Aman dipanggil berulang. */
     suspend fun refresh(): Result<Unit>
 

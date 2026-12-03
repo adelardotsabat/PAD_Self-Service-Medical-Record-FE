@@ -8,7 +8,13 @@
 
     <!-- Form Input Riwayat Kesehatan -->
     <string name="riwayat_input_title">Input Riwayat Kesehatan</string>
-    <string name="riwayat_input_title_edit">Ubah Riwayat Kesehatan</string>
+    <string name="riwayat_input_title_edit">Edit Riwayat Kesehatan</string>
+    <string name="riwayat_delete_button">Hapus Riwayat</string>
+    <string name="riwayat_delete_title">Hapus</string>
+    <string name="riwayat_delete_message">Apakah anda yakin ingin menghapus?</string>
+    <string name="riwayat_delete_confirm">Hapus</string>
+    <string name="riwayat_delete_cancel">Batal</string>
+    <string name="riwayat_deleted">Riwayat dihapus</string>
     <string name="riwayat_input_subtitle">Catat hasil pemeriksaan</string>
     <string name="riwayat_input_label_date">Tanggal</string>
     <string name="riwayat_input_hint_date">dd / mm / yyyy</string>

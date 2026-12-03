@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.selfmedicalrecord.R
 import com.example.selfmedicalrecord.data.auth.AuthRepository
 import com.example.selfmedicalrecord.data.ServiceLocator
+import com.example.selfmedicalrecord.data.remote.ApiException
+import com.example.selfmedicalrecord.data.remote.NetworkException
 import com.example.selfmedicalrecord.utils.Validators
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -58,12 +60,29 @@ class KataSandiViewModel(
                     _uiState.update { it.copy(isLoading = false) }
                     _saved.send(Unit)
                 }
-                .onFailure {
-                    // Penyebab paling umum: kata sandi saat ini salah. Pesan rinci menyusul saat API siap.
-                    _uiState.update {
-                        it.copy(isLoading = false, currentError = R.string.security_current_wrong)
-                    }
-                }
+                .onFailure { error -> _uiState.update { failedState(it, error) } }
         }
+    }
+
+    /** Menerjemahkan penyebab gagal dari server (pesannya berbahasa Inggris) ke pesan Indonesia. */
+    private fun failedState(state: KataSandiUiState, error: Throwable): KataSandiUiState {
+        val base = state.copy(isLoading = false)
+        if (error is NetworkException) return base.copy(formError = R.string.error_network)
+        if (error !is ApiException) return base.copy(formError = R.string.security_failed)
+        if (error.httpCode == 429) return base.copy(formError = R.string.security_too_many)
+
+        val currentMessage = error.fieldErrors["current_password"]?.firstOrNull()
+        if (currentMessage != null) {
+            return if (currentMessage.contains("Google", ignoreCase = true)) {
+                base.copy(formError = R.string.security_google_account)
+            } else {
+                base.copy(currentError = R.string.security_current_wrong)
+            }
+        }
+        val newMessage = error.fieldErrors["password"]?.firstOrNull()
+        if (newMessage != null && newMessage.contains("different", ignoreCase = true)) {
+            return base.copy(newError = R.string.security_new_same)
+        }
+        return base.copy(formError = R.string.security_failed)
     }
 }

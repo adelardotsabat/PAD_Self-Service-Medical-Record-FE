@@ -71,11 +71,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="@string/admin_label_port"
+            android:text="@string/admin_label_username"
             android:textAppearance="@style/TextAppearance.App.FieldLabel" />
 
         <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilPort"
+            android:id="@+id/tilUsername"
             style="@style/Widget.App.AuthField"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -84,11 +84,11 @@
             app:startIconTint="@color/text_secondary">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etPort"
+                android:id="@+id/etUsername"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/admin_label_port"
-                android:inputType="number"
+                android:hint="@string/admin_label_username"
+                android:inputType="textNoSuggestions"
                 android:maxLines="1"
                 android:textColor="@color/text_primary"
                 android:textColorHint="@color/text_muted"
@@ -98,11 +98,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="@string/admin_label_api_key"
+            android:text="@string/admin_label_password"
             android:textAppearance="@style/TextAppearance.App.FieldLabel" />
 
         <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilApiKey"
+            android:id="@+id/tilPassword"
             style="@style/Widget.App.AuthField"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -112,10 +112,10 @@
             app:startIconTint="@color/text_secondary">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etApiKey"
+                android:id="@+id/etPassword"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/admin_label_api_key"
+                android:hint="@string/admin_label_password"
                 android:inputType="textPassword"
                 android:maxLines="1"
                 android:textColor="@color/text_primary"

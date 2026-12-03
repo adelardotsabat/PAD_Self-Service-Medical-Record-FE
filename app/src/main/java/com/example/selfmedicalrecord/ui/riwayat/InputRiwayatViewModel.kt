@@ -22,6 +22,7 @@ data class InputRiwayatUiState(
     /** Tanggal terpilih, epoch milidetik UTC (tengah malam). */
     val dateMillis: Long? = null,
     val isSaving: Boolean = false,
+    val isDeleting: Boolean = false,
     @StringRes val dateError: Int? = null,
     @StringRes val facilityError: Int? = null,
     @StringRes val complaintError: Int? = null,
@@ -39,6 +40,9 @@ class InputRiwayatViewModel(
     private val _saved = Channel<Unit>(Channel.BUFFERED)
     val saved = _saved.receiveAsFlow()
 
+    private val _deleted = Channel<Unit>(Channel.BUFFERED)
+    val deleted = _deleted.receiveAsFlow()
+
     fun onDateSelected(millis: Long) {
         _uiState.update { it.copy(dateMillis = millis, dateError = null, formError = null) }
     }
@@ -52,7 +56,7 @@ class InputRiwayatViewModel(
     /** [personalId] null = catatan baru; selain itu mengubah catatan tersebut. */
     fun save(personalId: Long?, facility: String, complaint: String, medications: String) {
         val state = _uiState.value
-        if (state.isSaving) return
+        if (state.isSaving || state.isDeleting) return
 
         val date = state.dateMillis
         val dateError = when {
@@ -89,6 +93,23 @@ class InputRiwayatViewModel(
                 }
                 .onFailure { error ->
                     _uiState.update { it.copy(isSaving = false, formError = messageFor(error)) }
+                }
+        }
+    }
+
+    /** Menghapus catatan yang sedang diedit. Berhasil -> [deleted] terkirim dan layar ditutup. */
+    fun delete(personalId: Long) {
+        val state = _uiState.value
+        if (state.isSaving || state.isDeleting) return
+        _uiState.update { it.copy(isDeleting = true, formError = null) }
+        viewModelScope.launch {
+            repository.deleteRecord(personalId)
+                .onSuccess {
+                    _uiState.update { it.copy(isDeleting = false) }
+                    _deleted.send(Unit)
+                }
+                .onFailure { error ->
+                    _uiState.update { it.copy(isDeleting = false, formError = messageFor(error)) }
                 }
         }
     }

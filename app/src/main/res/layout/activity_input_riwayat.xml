@@ -173,5 +173,16 @@
             android:layout_height="48dp"
             android:layout_marginTop="24dp"
             android:text="@string/riwayat_input_save" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDelete"
+            style="@style/Widget.App.AuthButton.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:text="@string/riwayat_delete_button"
+            android:textColor="@color/bar_red"
+            android:visibility="gone"
+            app:strokeColor="@color/bar_red" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

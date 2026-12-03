@@ -1,7 +1,10 @@
 package com.example.selfmedicalrecord.data.admin
 
 import com.example.selfmedicalrecord.data.remote.AdminUserStatusRequest
+import com.example.selfmedicalrecord.data.remote.ApiException
 import com.example.selfmedicalrecord.data.remote.ApiService
+import com.example.selfmedicalrecord.data.remote.OpenMrsConfigRequest
+import com.example.selfmedicalrecord.data.remote.OpenMrsCredentialRequest
 import com.example.selfmedicalrecord.data.remote.safeApiCall
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,7 +17,8 @@ import kotlinx.coroutines.flow.update
  * Fungsi yang sudah di-override di sini memakai API sungguhan; sisanya diteruskan ke
  * [fallback] (data contoh) sampai fiturnya disambungkan satu per satu.
  *
- * Sudah tersambung: [logs], [users] / [refreshUsers], [userStats], [setUserActive].
+ * Sudah tersambung: [logs], [users] / [refreshUsers], [userStats], [setUserActive],
+ * [endpointConfig] / [saveEndpointConfig] / [pingEndpoint] (OpenMRS).
  * Belum ada endpoint di backend: [addUser], [deleteUser] (gagal dengan [FeatureUnavailableException]).
  */
 class RemoteAdminRepository(
@@ -63,6 +67,42 @@ class RemoteAdminRepository(
                         }
                     }
                 }
+            }
+
+    /** Belum pernah diatur (404) dianggap form kosong, bukan error. */
+    override suspend fun endpointConfig(): Result<EndpointConfig> {
+        val result = safeApiCall { api.adminOpenMrsConfig() }
+        val error = result.exceptionOrNull()
+        if (error is ApiException && error.httpCode == 404) {
+            return Result.success(EndpointConfig("", "", "", enabled = false))
+        }
+        return result.map { envelope ->
+            val dto = envelope.data
+            EndpointConfig(
+                serverUrl = dto?.endpointUrl.orEmpty(),
+                username = "",
+                password = "",
+                enabled = dto?.isActive ?: false
+            )
+        }
+    }
+
+    override suspend fun saveEndpointConfig(config: EndpointConfig): Result<Unit> =
+        safeApiCall {
+            api.adminSaveOpenMrsConfig(
+                OpenMrsConfigRequest(
+                    endpointUrl = config.serverUrl,
+                    credential = OpenMrsCredentialRequest(config.username, config.password),
+                    isActive = config.enabled
+                )
+            )
+        }.map { }
+
+    /** Backend menguji konfigurasi yang sudah tersimpan; isi [config] tidak dikirim. */
+    override suspend fun pingEndpoint(config: EndpointConfig): Result<Unit> =
+        safeApiCall { api.adminOpenMrsTest() }
+            .mapCatching { envelope ->
+                if (envelope.data?.authenticated != true) error("Autentikasi gagal")
             }
 
     // Backend belum punya endpoint tambah / hapus user.

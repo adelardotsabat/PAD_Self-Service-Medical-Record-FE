@@ -17,6 +17,7 @@
     <string name="kalori_result_total_label">Total Estimasi</string>
     <string name="kalori_result_total_value">~%1$d – %2$d kkal</string>
     <string name="kalori_result_accuracy">%1$d%% Akurat</string>
+    <string name="kalori_result_simulation">Data simulasi</string>
     <string name="kalori_result_detail_title">Detail Makanan</string>
     <string name="kalori_result_item_value">~%1$d–%2$d kkal</string>
     <string name="kalori_result_photo_description">Foto makanan yang dipindai</string>

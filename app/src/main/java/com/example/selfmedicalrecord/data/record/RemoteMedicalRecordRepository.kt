@@ -1,5 +1,6 @@
 package com.example.selfmedicalrecord.data.record
 
+import com.example.selfmedicalrecord.data.remote.ApiException
 import com.example.selfmedicalrecord.data.remote.ApiService
 import com.example.selfmedicalrecord.data.remote.ClinicEncounterDto
 import com.example.selfmedicalrecord.data.remote.PersonalRecordDto
@@ -10,7 +11,7 @@ import com.example.selfmedicalrecord.data.remote.safeApiCall
 
 /**
  * Riwayat dari backend. Menggabungkan dua sumber:
- * - Catatan mandiri (GET/POST/PUT /personal-medical-records): dibuat pengguna, bisa diubah.
+ * - Catatan mandiri (GET/POST/PUT/DELETE /personal-medical-records): dibuat pengguna, bisa diubah dan dihapus.
  * - Catatan klinik (GET /medical-records, dari OpenMRS): hanya dibaca. Bersifat tambahan: jika
  *   gagal (layanan klinik belum dikonfigurasi, NIK belum terdaftar, dsb.), daftar tetap tampil
  *   dari catatan mandiri saja.
@@ -37,6 +38,14 @@ class RemoteMedicalRecordRepository(private val api: ApiService) : MedicalRecord
 
     override suspend fun updateRecord(personalId: Long, draft: MedicalRecordDraft): Result<Unit> =
         safeApiCall { api.updatePersonalRecord(personalId, draft.toRequest()) }.map { }
+
+    /** Catatan yang sudah tidak ada di server (404) dianggap berhasil terhapus. */
+    override suspend fun deleteRecord(personalId: Long): Result<Unit> {
+        val result = safeApiCall { api.deletePersonalRecord(personalId) }
+        val error = result.exceptionOrNull()
+        if (error is ApiException && error.httpCode == 404) return Result.success(Unit)
+        return result.map { }
+    }
 
     private fun MedicalRecordDraft.toRequest() = PersonalRecordRequest(
         visitDate = formatApiDate(visitDateMillis),

@@ -16,6 +16,10 @@
     <!-- Kelola Profil -->
     <string name="manage_title">Kelola Profil</string>
     <string name="manage_change_photo">Ubah Foto</string>
+    <string name="manage_photo_uploading">Mengunggah…</string>
+    <string name="manage_photo_saved">Foto profil diperbarui</string>
+    <string name="manage_photo_failed">Foto gagal diunggah. Pastikan formatnya JPG/PNG/WebP dan coba lagi</string>
+    <string name="manage_photo_unreadable">Foto tidak bisa dibaca. Pilih foto lain</string>
     <string name="manage_label_address">Alamat</string>
     <string name="manage_hint_address">Masukkan alamat</string>
     <string name="manage_save">Simpan Perubahan</string>
@@ -36,6 +40,9 @@
     <string name="security_saved">Kata sandi berhasil diubah</string>
     <string name="security_current_wrong">Kata sandi saat ini salah</string>
     <string name="security_failed">Kata sandi gagal diubah. Coba lagi</string>
+    <string name="security_new_same">Kata sandi baru harus berbeda dari yang sekarang</string>
+    <string name="security_too_many">Terlalu sering mencoba. Tunggu sebentar lalu coba lagi</string>
+    <string name="security_google_account">Akun ini masuk dengan Google dan belum punya kata sandi</string>
 
     <!-- Pusat Bantuan -->
     <string name="help_title">Pusat Bantuan</string>

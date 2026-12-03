@@ -5,8 +5,8 @@ import com.example.selfmedicalrecord.data.admin.AdminRepository
 import com.example.selfmedicalrecord.data.admin.RemoteAdminRepository
 import com.example.selfmedicalrecord.data.auth.AuthRepository
 import com.example.selfmedicalrecord.data.auth.RemoteAuthRepository
-import com.example.selfmedicalrecord.data.food.FakeFoodCalorieRepository
 import com.example.selfmedicalrecord.data.food.FoodCalorieRepository
+import com.example.selfmedicalrecord.data.food.RemoteFoodCalorieRepository
 import com.example.selfmedicalrecord.data.health.HealthRepository
 import com.example.selfmedicalrecord.data.health.RemoteHealthRepository
 import com.example.selfmedicalrecord.data.profile.ProfileRepository
@@ -53,6 +53,6 @@ object ServiceLocator {
     // Sudah tersambung ke backend: catatan mandiri + catatan klinik (OpenMRS).
     val medicalRecordRepository: MedicalRecordRepository by lazy { RemoteMedicalRecordRepository(api) }
 
-    // Masih Fake sampai tahap berikutnya.
-    val foodCalorieRepository: FoodCalorieRepository by lazy { FakeFoodCalorieRepository() }
+    // Sudah tersambung ke backend (POST /calorie-estimation). Hasilnya masih simulasi dari server.
+    val foodCalorieRepository: FoodCalorieRepository by lazy { RemoteFoodCalorieRepository(appContext, api) }
 }

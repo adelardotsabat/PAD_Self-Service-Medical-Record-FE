@@ -32,12 +32,12 @@
 
     <!-- Atur Endpoint -->
     <string name="admin_endpoint_title">Atur Endpoint</string>
-    <string name="admin_endpoint_subtitle">Konfigurasi URL Server dan Kunci Integrasi Medis</string>
+    <string name="admin_endpoint_subtitle">Hubungkan app ke server OpenMRS (rekam medis klinik)</string>
     <string name="admin_label_url">Server URL</string>
-    <string name="admin_label_port">Port Koneksi</string>
-    <string name="admin_label_api_key">API Key Integrasi</string>
+    <string name="admin_label_username">Username OpenMRS</string>
+    <string name="admin_label_password">Password OpenMRS</string>
     <string name="admin_endpoint_enable">Aktifkan Koneksi</string>
-    <string name="admin_endpoint_enable_desc">Hubungkan langsung ke server utama Kementerian Kesehatan</string>
+    <string name="admin_endpoint_enable_desc">Izinkan app mengambil catatan klinik dari OpenMRS</string>
     <string name="admin_endpoint_save">Simpan Konfigurasi</string>
     <string name="admin_endpoint_ping">Uji Coba Koneksi (Ping)</string>
     <string name="admin_endpoint_pinging">Menguji…</string>
@@ -46,9 +46,10 @@
     <string name="admin_endpoint_ping_failed">Koneksi gagal. Periksa pengaturan dan pastikan koneksi aktif</string>
     <string name="admin_error_url_required">URL server wajib diisi</string>
     <string name="admin_error_url_invalid">URL harus diawali http:// atau https:// dan valid</string>
-    <string name="admin_error_port_required">Port wajib diisi</string>
-    <string name="admin_error_port_invalid">Port harus berupa angka 1–65535</string>
-    <string name="admin_error_api_key_required">API key wajib diisi</string>
+    <string name="admin_error_username_required">Username wajib diisi</string>
+    <string name="admin_error_url_rejected">URL ditolak server. Di server produksi wajib https dan alamat lokal tidak diizinkan</string>
+    <string name="admin_error_password_required">Password wajib diisi (diisi ulang setiap menyimpan)</string>
+    <string name="admin_endpoint_save_first">Simpan konfigurasi dulu, lalu uji koneksi</string>
 
     <!-- Status Integrasi -->
     <string name="admin_integration_title">Status Integrasi</string>
@@ -121,11 +122,11 @@
     <!-- Popup hasil pengaturan -->
     <string name="admin_popup_close">Tutup</string>
     <string name="admin_popup_ping_failed_title">Koneksi gagal</string>
-    <string name="admin_popup_ping_failed_message">Server belum dapat dijangkau. Periksa URL server, port, API key, dan jaringan Anda.</string>
+    <string name="admin_popup_ping_failed_message">Server belum dapat dijangkau atau login OpenMRS ditolak. Periksa URL, username, password, dan pastikan koneksi diaktifkan lalu disimpan.</string>
     <string name="admin_popup_retry">Coba lagi</string>
     <string name="admin_popup_back_to_settings">Kembali ke pengaturan</string>
     <string name="admin_popup_ping_ok_title">Koneksi berhasil</string>
-    <string name="admin_popup_ping_ok_message">Server berhasil dijangkau. Endpoint siap digunakan untuk integrasi data medis.</string>
+    <string name="admin_popup_ping_ok_message">Server OpenMRS berhasil dijangkau dan login diterima.</string>
     <string name="admin_popup_done">Selesai</string>
     <string name="admin_popup_saved_title">Konfigurasi tersimpan</string>
     <string name="admin_popup_saved_message">Pengaturan endpoint berhasil disimpan. Anda dapat melanjutkan menggunakan konfigurasi ini.</string>

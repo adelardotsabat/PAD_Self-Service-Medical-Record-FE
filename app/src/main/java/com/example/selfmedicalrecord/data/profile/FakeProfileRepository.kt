@@ -17,9 +17,12 @@ class FakeProfileRepository : ProfileRepository {
 
     override suspend fun updateProfile(profile: UserProfile): Result<Unit> {
         delay(FAKE_LATENCY_MS)
-        sharedProfile.value = profile
+        sharedProfile.value = profile.copy(avatarUrl = sharedProfile.value.avatarUrl)
         return Result.success(Unit)
     }
+
+    override suspend fun uploadPhoto(jpegBytes: ByteArray): Result<Unit> =
+        Result.failure(UnsupportedOperationException("Data contoh tidak menyimpan foto"))
 
     override suspend fun refresh(): Result<Unit> = Result.success(Unit)
 

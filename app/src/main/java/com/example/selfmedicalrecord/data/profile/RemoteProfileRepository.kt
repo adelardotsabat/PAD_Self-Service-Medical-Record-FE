@@ -6,6 +6,9 @@ import com.example.selfmedicalrecord.data.remote.UpdateProfileRequest
 import com.example.selfmedicalrecord.data.remote.formatApiDate
 import com.example.selfmedicalrecord.data.remote.parseApiDate
 import com.example.selfmedicalrecord.data.remote.safeApiCall
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -43,7 +46,8 @@ class RemoteProfileRepository(
                     fullName = user.name.orEmpty(),
                     email = user.email.orEmpty(),
                     gender = user.gender,
-                    birthDateMillis = parseApiDate(user.dateOfBirth)
+                    birthDateMillis = parseApiDate(user.dateOfBirth),
+                    avatarUrl = user.avatarUrl
                 )
             }
         }
@@ -56,8 +60,21 @@ class RemoteProfileRepository(
             dateOfBirth = profile.birthDateMillis?.let { formatApiDate(it) }
         )
         return safeApiCall { api.updateProfile(body) }.map {
-            // Email tetap yang dari server; semua field lain mengikuti yang baru disimpan.
-            _profile.value = profile.copy(email = _profile.value.email)
+            // Email dan foto tetap yang dari server; semua field lain mengikuti yang baru disimpan.
+            _profile.value = profile.copy(
+                email = _profile.value.email,
+                avatarUrl = _profile.value.avatarUrl
+            )
+        }
+    }
+
+    override suspend fun uploadPhoto(jpegBytes: ByteArray): Result<Unit> {
+        val part = MultipartBody.Part.createFormData(
+            "photo", "avatar.jpg", jpegBytes.toRequestBody("image/jpeg".toMediaType())
+        )
+        return safeApiCall { api.uploadProfilePhoto(part) }.map { envelope ->
+            val url = envelope.data?.avatarUrl
+            _profile.update { it.copy(avatarUrl = url) }
         }
     }
 

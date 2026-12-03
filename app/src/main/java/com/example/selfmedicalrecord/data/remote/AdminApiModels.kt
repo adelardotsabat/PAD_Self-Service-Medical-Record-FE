@@ -51,3 +51,27 @@ data class AdminUserCountsDto(
     val active: Int = 0,
     val inactive: Int = 0
 )
+
+/** Isi `data` dari GET admin/openmrs/config (username dan password tidak pernah dikirim). */
+data class OpenMrsConfigDto(
+    @SerializedName("endpoint_url") val endpointUrl: String? = null,
+    @SerializedName("is_active") val isActive: Boolean = false
+)
+
+data class OpenMrsCredentialRequest(
+    val username: String,
+    val password: String
+)
+
+/** Isi PUT admin/openmrs/config. */
+data class OpenMrsConfigRequest(
+    @SerializedName("endpoint_url") val endpointUrl: String,
+    val credential: OpenMrsCredentialRequest,
+    @SerializedName("is_active") val isActive: Boolean
+)
+
+/** Isi `data` dari POST admin/openmrs/test-connection. */
+data class OpenMrsTestData(
+    val connected: Boolean = false,
+    val authenticated: Boolean = false
+)

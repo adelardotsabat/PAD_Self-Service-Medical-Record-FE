@@ -9,5 +9,7 @@ data class UserProfile(
     val birthDateMillis: Long? = null,
     val nik: String = "",
     val address: String = "",
-    val email: String = ""
+    val email: String = "",
+    /** URL foto profil dari server; null bila belum diketahui. */
+    val avatarUrl: String? = null
 )

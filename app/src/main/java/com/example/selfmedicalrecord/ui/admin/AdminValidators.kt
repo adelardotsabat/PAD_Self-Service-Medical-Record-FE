@@ -19,16 +19,10 @@ object AdminValidators {
     }
 
     @StringRes
-    fun port(value: String): Int? {
-        val port = value.trim().toIntOrNull()
-        return when {
-            value.isBlank() -> R.string.admin_error_port_required
-            port == null || port !in 1..65535 -> R.string.admin_error_port_invalid
-            else -> null
-        }
-    }
+    fun username(value: String): Int? =
+        if (value.isBlank()) R.string.admin_error_username_required else null
 
     @StringRes
-    fun apiKey(value: String): Int? =
-        if (value.isBlank()) R.string.admin_error_api_key_required else null
+    fun password(value: String): Int? =
+        if (value.isEmpty()) R.string.admin_error_password_required else null
 }

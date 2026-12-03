@@ -18,7 +18,11 @@ import com.example.selfmedicalrecord.ui.profil.KataSandiActivity
 import com.example.selfmedicalrecord.ui.profil.KelolaProfilActivity
 import com.example.selfmedicalrecord.ui.profil.PusatBantuanActivity
 import com.example.selfmedicalrecord.ui.profil.ProfilViewModel
+import com.example.selfmedicalrecord.utils.AvatarLoader
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /** Tab Profil: ringkasan akun dan menu ke layar Kelola Profil, Kata Sandi, Pusat Bantuan, serta Keluar. */
@@ -49,6 +53,11 @@ class ProfilFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { viewModel.profile.collect { render(it) } }
+                launch {
+                    viewModel.profile.map { it.avatarUrl }.distinctUntilChanged().collectLatest { url ->
+                        AvatarLoader.show(binding.ivAvatar, url, null)
+                    }
+                }
                 launch { viewModel.loggedOut.collect { openWelcome() } }
             }
         }

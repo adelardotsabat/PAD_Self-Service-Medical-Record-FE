@@ -59,6 +59,13 @@ data class ResetTokenData(
     @SerializedName("reset_token") val resetToken: String? = null
 )
 
+/** Isi PUT profile/password (pengguna yang sudah login). */
+data class ChangePasswordRequest(
+    @SerializedName("current_password") val currentPassword: String,
+    val password: String,
+    @SerializedName("password_confirmation") val passwordConfirmation: String
+)
+
 data class ResetPasswordRequest(
     val email: String,
     @SerializedName("reset_token") val resetToken: String,
@@ -78,7 +85,14 @@ data class UserDto(
     /** Format yyyy-MM-dd; null jika belum diisi. */
     @SerializedName("date_of_birth") val dateOfBirth: String? = null,
     /** Backend memuat relasi role: {"role_id": 2, "role_name": "ADMIN"}. */
-    val role: RoleDto? = null
+    val role: RoleDto? = null,
+    /** URL foto profil; berisi avatar inisial (SVG) bila pengguna belum mengunggah foto. */
+    @SerializedName("avatar_url") val avatarUrl: String? = null
+)
+
+/** Isi `data` dari POST profile/photo. */
+data class ProfilePhotoData(
+    @SerializedName("avatar_url") val avatarUrl: String? = null
 )
 
 data class RoleDto(

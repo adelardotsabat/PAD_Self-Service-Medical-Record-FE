@@ -36,13 +36,28 @@
             android:orientation="vertical"
             android:padding="20dp">
 
-            <ImageView
+            <FrameLayout
                 android:layout_width="64dp"
-                android:layout_height="64dp"
-                android:background="@drawable/bg_avatar_circle"
-                android:importantForAccessibility="no"
-                android:padding="16dp"
-                android:src="@drawable/ic_profile" />
+                android:layout_height="64dp">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_avatar_circle"
+                    android:importantForAccessibility="no"
+                    android:padding="16dp"
+                    android:src="@drawable/ic_profile" />
+
+                <!-- Foto pengguna; tampil di atas ikon hanya bila sudah ada foto. -->
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/ivAvatar"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full" />
+            </FrameLayout>
 
             <TextView
                 android:id="@+id/tvName"

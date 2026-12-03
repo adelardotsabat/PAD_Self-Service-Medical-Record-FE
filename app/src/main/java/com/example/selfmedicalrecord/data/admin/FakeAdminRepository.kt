@@ -21,9 +21,9 @@ class FakeAdminRepository : AdminRepository {
     private var nextUserId = 4L
 
     private var config = EndpointConfig(
-        serverUrl = "https://api.satusehat.kemkes.go.id/v2",
-        port = "443",
-        apiKey = "ss_live_9a8f27bcd0134e",
+        serverUrl = "https://openmrs.example.org/openmrs",
+        username = "",
+        password = "",
         enabled = true
     )
 
