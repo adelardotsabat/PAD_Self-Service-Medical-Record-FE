@@ -119,6 +119,12 @@ interface ApiService {
         @Query("page") page: Int
     ): Response<ApiEnvelope<PageDto<AdminUserDto>>>
 
+    /** Buat akun baru. 201 = berhasil, 422 = validasi gagal (mis. email sudah terdaftar). */
+    @POST("admin/users")
+    suspend fun adminCreateUser(
+        @Body body: AdminCreateUserRequest
+    ): Response<ApiEnvelope<AdminUserDto>>
+
     /** Aktifkan / nonaktifkan akun. 403 = akun sendiri, 422 = admin aktif terakhir. */
     @PATCH("admin/users/{id}/status")
     suspend fun adminSetUserStatus(

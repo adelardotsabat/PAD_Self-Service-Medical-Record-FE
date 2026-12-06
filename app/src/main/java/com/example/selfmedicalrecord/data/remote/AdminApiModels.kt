@@ -41,6 +41,19 @@ data class AdminUserStatusRequest(
     @SerializedName("is_active") val isActive: Boolean
 )
 
+/**
+ * Isi POST admin/users. Akun buatan admin langsung aktif dan emailnya dianggap terverifikasi
+ * oleh backend, jadi tidak ada langkah verifikasi.
+ */
+data class AdminCreateUserRequest(
+    val name: String,
+    val email: String,
+    val password: String,
+    @SerializedName("password_confirmation") val passwordConfirmation: String,
+    /** "USER" atau "ADMIN". */
+    val role: String
+)
+
 /** Isi `data` dari GET admin/dashboard (baru bagian `users` yang dipakai). */
 data class AdminDashboardData(
     val users: AdminUserCountsDto? = null

@@ -1,5 +1,6 @@
 package com.example.selfmedicalrecord.data.admin
 
+import com.example.selfmedicalrecord.data.remote.AdminCreateUserRequest
 import com.example.selfmedicalrecord.data.remote.AdminUserStatusRequest
 import com.example.selfmedicalrecord.data.remote.ApiException
 import com.example.selfmedicalrecord.data.remote.ApiService
@@ -19,7 +20,8 @@ import kotlinx.coroutines.flow.update
  *
  * Sudah tersambung: [logs], [users] / [refreshUsers], [userStats], [setUserActive],
  * [endpointConfig] / [saveEndpointConfig] / [pingEndpoint] (OpenMRS).
- * Belum ada endpoint di backend: [addUser], [deleteUser] (gagal dengan [FeatureUnavailableException]).
+ * [addUser] (POST admin/users).
+ * Belum ada endpoint di backend: [deleteUser] (gagal dengan [FeatureUnavailableException]).
  */
 class RemoteAdminRepository(
     private val api: ApiService,
@@ -105,13 +107,37 @@ class RemoteAdminRepository(
                 if (envelope.data?.authenticated != true) error("Autentikasi gagal")
             }
 
-    // Backend belum punya endpoint tambah / hapus user.
+    /**
+     * POST admin/users. Backend memakai `password_confirmation`, jadi kata sandi dikirim dua kali
+     * (layar sudah memastikan keduanya sama). Email yang sudah dipakai dibalas 422 dengan error di
+     * kolom `email` dan diubah menjadi [EmailTakenException].
+     */
     override suspend fun addUser(
         name: String,
         email: String,
         password: String,
         role: UserRole
-    ): Result<Unit> = Result.failure(FeatureUnavailableException())
+    ): Result<Unit> {
+        val request = AdminCreateUserRequest(
+            name = name,
+            email = email,
+            password = password,
+            passwordConfirmation = password,
+            role = role.name
+        )
+        val result = safeApiCall { api.adminCreateUser(request) }
+        val error = result.exceptionOrNull()
+        if (error is ApiException) {
+            val emailMessage = error.fieldErrors["email"]?.firstOrNull()
+            if (emailMessage != null && emailMessage.contains("taken", ignoreCase = true)) {
+                return Result.failure(EmailTakenException())
+            }
+        }
+        return result.map { envelope ->
+            val created = envelope.data?.toAdminUser()
+            if (created != null) _users.update { list -> listOf(created) + list }
+        }
+    }
 
     override suspend fun deleteUser(id: Long): Result<Unit> =
         Result.failure(FeatureUnavailableException())
