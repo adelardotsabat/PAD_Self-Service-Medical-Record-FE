@@ -34,11 +34,10 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:layout_marginEnd="8dp"
             android:text="Selamat siang!"
             android:textColor="@color/text_secondary"
             android:textSize="13sp"
-            app:layout_constraintEnd_toStartOf="@id/btn_search"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/iv_avatar"
             app:layout_constraintTop_toTopOf="@id/iv_avatar" />
 
@@ -47,39 +46,14 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:layout_marginEnd="8dp"
             android:fontFamily="sans-serif-black"
             android:text="NAMA LENGKAP"
             android:textColor="@color/text_primary"
             android:textSize="16sp"
-            app:layout_constraintEnd_toStartOf="@id/btn_search"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/iv_avatar"
             app:layout_constraintTop_toBottomOf="@id/tv_greeting" />
 
-        <ImageButton
-            android:id="@+id/btn_search"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/bg_circle_icon"
-            android:elevation="2dp"
-            android:src="@drawable/ic_search"
-            app:layout_constraintBottom_toBottomOf="@id/iv_avatar"
-            app:layout_constraintEnd_toStartOf="@id/btn_notification"
-            app:layout_constraintTop_toTopOf="@id/iv_avatar"
-            app:tint="@color/text_primary" />
-
-        <ImageButton
-            android:id="@+id/btn_notification"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="@drawable/bg_circle_icon"
-            android:elevation="2dp"
-            android:src="@drawable/ic_notifications"
-            app:layout_constraintBottom_toBottomOf="@id/iv_avatar"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@id/iv_avatar"
-            app:tint="@color/text_primary" />
 
 
         <!-- KARTU RINGKASAN: Berat & Tinggi Badan (Chained Horizontal) -->

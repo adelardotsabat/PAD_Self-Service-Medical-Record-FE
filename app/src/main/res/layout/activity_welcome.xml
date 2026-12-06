@@ -29,20 +29,11 @@
             android:text="@string/welcome_subtitle"
             android:textAppearance="@style/TextAppearance.App.Caption" />
 
-        <!-- Ruang tengah yang kosong di desain. Isi dengan logo atau ilustrasi final
-             dari tim desain (TODO). Tinggi mengikuti sisa layar. -->
-        <FrameLayout
+        <!-- Ruang kosong supaya tombol tetap di bagian bawah layar -->
+        <Space
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1">
-
-            <ImageView
-                android:layout_width="96dp"
-                android:layout_height="96dp"
-                android:layout_gravity="center"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_logo_placeholder" />
-        </FrameLayout>
+            android:layout_weight="1" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnLogin"

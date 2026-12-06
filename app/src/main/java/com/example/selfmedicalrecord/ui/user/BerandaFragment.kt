@@ -89,9 +89,6 @@ class BerandaFragment : Fragment() {
     }
 
     private fun setupSoftShadows() {
-        binding.btnSearch.applyFigmaShadow(4f)
-        binding.btnNotification.applyFigmaShadow(4f)
-
         binding.cardWeight.applyFigmaShadow(6f)
         binding.cardHeight.applyFigmaShadow(6f)
         binding.cardBmi.applyFigmaShadow(6f)
