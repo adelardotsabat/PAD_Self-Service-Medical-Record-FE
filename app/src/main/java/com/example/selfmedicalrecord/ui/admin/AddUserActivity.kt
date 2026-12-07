@@ -18,8 +18,8 @@ import com.example.selfmedicalrecord.utils.showMessage
 import kotlinx.coroutines.launch
 
 /**
- * Tambah User Baru. Backend hanya mengenal SATU peran per akun, jadi dua saklar "Hak Akses"
- * saling melengkapi (admin menyala = pasien mati) dan selalu sejalan dengan dropdown peran.
+ * Tambah User Baru. Backend hanya mengenal SATU peran per akun, dan peran dipilih
+ * lewat dropdown "Pilih Peran Akses".
  */
 class AddUserActivity : AdminActivity() {
 
@@ -46,12 +46,6 @@ class AddUserActivity : AdminActivity() {
         )
         binding.actvRole.setOnItemClickListener { _, _, position, _ ->
             viewModel.onRoleSelected(roles[position])
-        }
-        binding.switchAdmin.setOnCheckedChangeListener { _, checked ->
-            viewModel.onRoleSelected(if (checked) UserRole.ADMIN else UserRole.USER)
-        }
-        binding.switchPatient.setOnCheckedChangeListener { _, checked ->
-            viewModel.onRoleSelected(if (checked) UserRole.USER else UserRole.ADMIN)
         }
 
         binding.btnSave.setOnClickListener {
@@ -82,9 +76,6 @@ class AddUserActivity : AdminActivity() {
         binding.tvFormError.showMessage(state.formError)
 
         binding.actvRole.setText(getString(roleLabel(state.role)), false)
-        val isAdmin = state.role == UserRole.ADMIN
-        if (binding.switchAdmin.isChecked != isAdmin) binding.switchAdmin.isChecked = isAdmin
-        if (binding.switchPatient.isChecked == isAdmin) binding.switchPatient.isChecked = !isAdmin
 
         binding.btnSave.isEnabled = !state.isSaving
         binding.btnSave.setText(if (state.isSaving) R.string.action_loading else R.string.admin_user_save)
